@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
 import { Avatar } from "../components/Avatar";
+import { RichText } from "../components/RichText";
+import { LinkInserter } from "../components/LinkInserter";
 import { ago, cx, fmtLong, isoDay, newId, parseDay, shrinkImage, today, ts } from "../lib/utils";
 import { Poll } from "./Poll";
 import type { Post } from "../types";
@@ -18,6 +20,7 @@ function Composer() {
   const [options, setOptions] = useState(["", ""]);
   const [multi, setMulti] = useState(false);
   const isPoll = kind === "poll";
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   function pick(file: File | null) {
     setPhoto(file);
@@ -58,6 +61,7 @@ function Composer() {
       <div className={s.composeTop}>
         {me && <Avatar uid={me} />}
         <textarea
+          ref={bodyRef}
           rows={2}
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -67,6 +71,11 @@ function Composer() {
           aria-label={isPoll ? "Poll question" : "Post text"}
         />
       </div>
+      {!isPoll && (
+        <div className={s.linkRow}>
+          <LinkInserter target={bodyRef} value={body} onChange={setBody} />
+        </div>
+      )}
       {isPoll && (
         <div className={s.pollSetup}>
           {options.map((o, i) => (
@@ -158,7 +167,11 @@ function PostCard({ post }: { post: Post }) {
           <div className={ui.muted}>{ago(ts(post.created_at))}</div>
         </div>
       </div>
-      {post.body && <div className={cx(s.body, poll && s.pollQ)}>{post.body}</div>}
+      {post.body && (
+        <div className={cx(s.body, poll && s.pollQ)}>
+          <RichText text={post.body} />
+        </div>
+      )}
       {poll && <Poll post={post} />}
       {img && <img className={s.photo} src={img} alt={`Photo from ${nameOf(post.author)}`} loading="lazy" />}
       <div className={s.acts}>
@@ -185,7 +198,7 @@ function PostCard({ post }: { post: Post }) {
               <Avatar uid={c.author} small />
               <div className={s.bubble}>
                 <b>{nameOf(c.author)}</b>
-                {c.body}
+                <RichText text={c.body} />
               </div>
               {c.author === me && (
                 <button className={ui.link} onClick={() => act(() => api.remove("comments", { id: c.id }))} aria-label="Delete comment">

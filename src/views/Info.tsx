@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { Fragment, useRef, useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
+import { RichText } from "../components/RichText";
+import { LinkInserter } from "../components/LinkInserter";
 import { cx, daysBetween, fmtDay, parseDay } from "../lib/utils";
 import type { Info as InfoData } from "../types";
 import ui from "../styles/ui.module.css";
@@ -25,6 +27,7 @@ function InfoForm({ onDone }: { onDone: () => void }) {
   const [form, setForm] = useState<Record<string, string>>(() =>
     Object.fromEntries(FIELDS.map((f) => [f.key, (data.info[f.key] as string) || ""])),
   );
+  const notesRef = useRef<HTMLTextAreaElement>(null);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -37,14 +40,21 @@ function InfoForm({ onDone }: { onDone: () => void }) {
   return (
     <form className={cx(ui.card, ui.formGrid)} onSubmit={save}>
       {FIELDS.map((f) => (
-        <label key={f.key} className={cx(f.span && ui.span)}>
-          {f.label}
-          {f.area ? (
-            <textarea rows={6} value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
-          ) : (
-            <input type={f.type || "text"} value={form[f.key]} placeholder={f.placeholder} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+        <Fragment key={f.key}>
+          <label className={cx(f.span && ui.span)}>
+            {f.label}
+            {f.area ? (
+              <textarea ref={notesRef} rows={6} value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+            ) : (
+              <input type={f.type || "text"} value={form[f.key]} placeholder={f.placeholder} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+            )}
+          </label>
+          {f.area && (
+            <div className={ui.span}>
+              <LinkInserter target={notesRef} value={form[f.key]} onChange={(v) => setForm((cur) => ({ ...cur, [f.key]: v }))} />
+            </div>
           )}
-        </label>
+        </Fragment>
       ))}
       <div className={cx(ui.row, ui.span)}>
         <button className={ui.btn} type="submit">
@@ -130,7 +140,9 @@ export function Info() {
           {i.notes && (
             <div className={cx(ui.card, ui.span)}>
               <h3>Good to know</h3>
-              <div className={ui.pre}>{i.notes}</div>
+              <div className={ui.pre}>
+                <RichText text={i.notes} />
+              </div>
             </div>
           )}
         </div>

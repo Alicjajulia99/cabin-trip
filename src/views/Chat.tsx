@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
 import { Avatar } from "../components/Avatar";
+import { RichText } from "../components/RichText";
 import { cx, fmtDay, fmtTime, ts } from "../lib/utils";
 import ui from "../styles/ui.module.css";
 import s from "./Chat.module.css";
@@ -67,7 +68,9 @@ export function Chat() {
           out.push(
             <div key={m.id} className={cx(s.msg, mine && s.me)} title={fmtTime(t)}>
               {!mine && <Avatar uid={m.author} small ghost={!lastInRun} />}
-              <div className={s.bubble}>{m.body}</div>
+              <div className={s.bubble}>
+                <RichText text={m.body} />
+              </div>
             </div>,
           );
           lastAuthor = m.author;

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
 import { Avatar } from "../components/Avatar";
+import { RichText } from "../components/RichText";
 import { cx, ts } from "../lib/utils";
 import type { PollOption, Post } from "../types";
 import ui from "../styles/ui.module.css";
@@ -136,7 +137,9 @@ function Shopping({ option }: { option: PollOption }) {
         <ul>
           {items.map((i) => (
             <li key={i.id}>
-              <span>{i.item}</span>
+              <span>
+                <RichText text={i.item} />
+              </span>
               <button className={ui.link} onClick={() => act(() => api.remove("option_items", { id: i.id }))} aria-label={`Remove ${i.item}`}>
                 ×
               </button>

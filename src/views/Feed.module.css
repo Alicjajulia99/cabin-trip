@@ -50,3 +50,5 @@
 .pollCard { border-left: 5px solid var(--forest); }
 .pollQ { font: 900 20px/1.25 Nunito, sans-serif; color: var(--forest-ink); }
 @media (max-width: 600px) { .pollSetup { padding-left: 0; } .multi { margin-left: 0; } }
+.linkRow { padding-left: 50px; margin-top: -6px; }
+@media (max-width: 600px) { .linkRow { padding-left: 0; } }

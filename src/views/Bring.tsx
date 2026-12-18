@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
 import { Avatar } from "../components/Avatar";
+import { RichText } from "../components/RichText";
 import { cx, ts } from "../lib/utils";
 import ui from "../styles/ui.module.css";
 import s from "./Bring.module.css";
@@ -48,7 +49,9 @@ export function Bring() {
               onChange={(e) => act(() => api.update("bring", { id: b.id }, { done: e.target.checked }))}
               aria-label={`Packed: ${b.item}`}
             />
-            <span className={s.text}>{b.item}</span>
+            <span className={s.text}>
+              <RichText text={b.item} />
+            </span>
             {b.who ? (
               <span className={s.by}>
                 <Avatar uid={b.who} small />

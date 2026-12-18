@@ -1,0 +1,8 @@
+.toggle { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+.toggle svg { width: 18px; height: 18px; }
+.box {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; align-items: end;
+  background: var(--bg); border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px;
+}
+.box input { background: var(--paper); min-height: 42px; }
+.actions { display: flex; gap: 8px; grid-column: 1 / -1; }

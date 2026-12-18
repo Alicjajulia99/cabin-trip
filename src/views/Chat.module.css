@@ -8,3 +8,4 @@
 .daySep { align-self: center; font-size: 12px; font-weight: 700; color: var(--mute); background: var(--bg); padding: 2px 12px; border-radius: 999px; margin: 14px 0 6px; }
 .form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .form input { border-radius: 999px; }
+.me .bubble a { color: #fff; }

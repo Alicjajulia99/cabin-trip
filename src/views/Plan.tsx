@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
+import { RichText } from "../components/RichText";
+import { LinkInserter } from "../components/LinkInserter";
 import { cx, daysBetween, fmtLong, parseDay } from "../lib/utils";
 import type { PlanItem } from "../types";
 import ui from "../styles/ui.module.css";
@@ -16,6 +18,7 @@ function PlanEvent({ item }: { item: PlanItem }) {
   const [title, setTitle] = useState(item.title);
   const [note, setNote] = useState(item.note || "");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
   function startEdit() {
     setDay(item.day);
@@ -52,8 +55,11 @@ function PlanEvent({ item }: { item: PlanItem }) {
         </label>
         <label className={ui.span}>
           Details
-          <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea ref={noteRef} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
+        <div className={ui.span}>
+          <LinkInserter target={noteRef} value={note} onChange={setNote} />
+        </div>
         <div className={cx(ui.row, ui.span)}>
           <button className={ui.btn} type="submit">
             Save
@@ -77,7 +83,11 @@ function PlanEvent({ item }: { item: PlanItem }) {
       <time>{item.time || "—"}</time>
       <div className={s.grow}>
         <div className={s.title}>{item.title}</div>
-        {item.note && <div className={s.note}>{item.note}</div>}
+        {item.note && (
+          <div className={s.note}>
+            <RichText text={item.note} />
+          </div>
+        )}
         <div className={ui.muted}>Added by {nameOf(item.author)}</div>
       </div>
       <button className={ui.link} onClick={startEdit} aria-label={`Edit ${item.title}`}>
@@ -93,6 +103,7 @@ export function Plan() {
   const [time, setTime] = useState("");
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
+  const noteRef = useRef<HTMLInputElement>(null);
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -132,8 +143,11 @@ export function Plan() {
         </label>
         <label className={ui.span}>
           Details
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Who, where, what to bring (optional)" />
+          <input ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Who, where, what to bring (optional)" />
         </label>
+        <div className={ui.span}>
+          <LinkInserter target={noteRef} value={note} onChange={setNote} />
+        </div>
         <button className={ui.btn} type="submit">
           Add to plan
         </button>
