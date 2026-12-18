@@ -1,0 +1,10 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(30, 40, 32, 0.55); backdrop-filter: blur(4px);
+  display: grid; place-items: center; padding: 16px; overflow-y: auto;
+}
+.box { width: min(420px, 100%); display: grid; gap: 14px; padding: 0 22px 22px; overflow: hidden; }
+.box h2 { font-size: 30px; }
+.knit { height: 30px; margin: 0 -22px 6px; background-color: var(--forest); background-image: var(--knit); background-size: 40px 30px; }
+.err { color: var(--berry); font-weight: 700; }
+.links { display: flex; justify-content: center; flex-wrap: wrap; }

@@ -1,0 +1,41 @@
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.side { display: grid; gap: 14px; position: sticky; top: 84px; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+}
+
+/* composer */
+.compose { display: grid; gap: 12px; margin-bottom: 18px; }
+.composeTop { display: flex; gap: 12px; align-items: flex-start; }
+.composeTop textarea { border: 0; background: transparent; padding: 8px 0; min-height: 44px; font-size: 17px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+.post { margin-left: auto; }
+.file { position: relative; overflow: hidden; cursor: pointer; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.preview { max-height: 200px; width: auto; max-width: 100%; border-radius: 14px; justify-self: start; }
+
+/* posts */
+.posts { display: grid; gap: 16px; }
+.q { border-left: 5px solid var(--berry); }
+.head { display: flex; gap: 12px; align-items: center; }
+.who { font-weight: 800; }
+.tag { margin-left: 6px; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--berry-soft); color: var(--berry); }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; font-size: 17px; }
+.photo { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: 14px; margin: 10px 0; background: var(--moss); }
+.acts { display: flex; gap: 4px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.liked { color: var(--berry); }
+.del { margin-left: auto; }
+.comments { display: grid; gap: 8px; margin-top: 10px; }
+.comment { display: flex; gap: 8px; align-items: flex-start; }
+.bubble { background: var(--bg); border-radius: 16px; padding: 7px 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble b { display: block; font-size: 13px; }
+.commentForm { display: flex; gap: 8px; margin-top: 10px; }
+.commentForm input { min-height: 42px; border-radius: 999px; }
+
+/* sidebar */
+.nextTitle { font: 900 20px Nunito, sans-serif; color: var(--forest-ink); }
+.sideLink { margin-top: 8px; }
+.sideRow { padding: 6px 0; }
+.stack { display: flex; flex-wrap: wrap; }
+.stack > * { margin-right: -8px; }

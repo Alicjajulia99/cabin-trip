@@ -1,0 +1,32 @@
+/* Shared building blocks used by many components. */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); }
+.empty { text-align: center; padding: 36px 18px; color: var(--mute); }
+.muted { color: var(--mute); font-size: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: var(--forest); color: #fff; font-weight: 700; cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.ghost:hover { border-color: var(--forest-ink); }
+.on { background: var(--forest); color: #fff; border-color: var(--forest); }
+.berry { background: var(--berry); }
+
+.link { background: none; border: 0; color: var(--mute); font-weight: 700; min-height: 36px; padding: 0 8px; border-radius: 10px; cursor: pointer; }
+.link:hover { color: var(--ink); background: var(--moss); }
+
+.secHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.formGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: end; margin-bottom: 24px; }
+.span { grid-column: 1 / -1; }
+
+.seg { display: flex; background: var(--bg); border-radius: 999px; padding: 3px; }
+.seg button { flex: 1; border: 0; background: none; border-radius: 999px; min-height: 38px; padding: 0 14px; font-weight: 700; color: var(--mute); cursor: pointer; }
+.seg button.segOn { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }

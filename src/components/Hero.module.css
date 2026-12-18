@@ -1,0 +1,37 @@
+.hero { position: relative; height: clamp(300px, 46vh, 460px); background: #dde8e3; overflow: hidden; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.smoke circle { animation: rise 5s ease-in-out infinite; opacity: 0; }
+.smoke circle:nth-child(2) { animation-delay: 1.6s; }
+.smoke circle:nth-child(3) { animation-delay: 3.2s; }
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(10px); }
+  30% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+
+.cardWrap { position: absolute; left: 0; right: 0; bottom: 22px; max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.titleCard {
+  display: inline-block;
+  max-width: min(560px, 100%);
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  padding: 20px 24px;
+  box-shadow: 0 10px 30px rgba(46, 74, 61, 0.18);
+  color: #2b2723;
+}
+.titleCard h1 { font-size: clamp(32px, 5.5vw, 50px); color: #2e4a3d; }
+.meta { margin-top: 6px; font-size: 17px; font-weight: 600; color: #5e554c; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { background: #dfe8dc; color: #2e4a3d; font-weight: 800; font-size: 14px; padding: 5px 12px; border-radius: 999px; }
+.hot { background: #c4453b; color: #fff; }
+
+.knit { height: 30px; background-color: var(--forest); background-image: var(--knit); background-size: 40px 30px; }
+
+@media (max-width: 720px) {
+  .hero { height: auto; background: var(--bg); }
+  .scene { position: relative; display: block; height: 240px; }
+  .cardWrap { position: relative; bottom: auto; margin-top: -22px; padding-bottom: 18px; }
+  .titleCard { display: block; padding: 16px 18px; }
+}

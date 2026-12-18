@@ -1,0 +1,10 @@
+.meter { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+.meter i { display: block; height: 100%; background: var(--forest); border-radius: 999px; transition: width 0.3s; }
+.form { display: flex; gap: 8px; margin-bottom: 16px; }
+.items { display: grid; gap: 8px; }
+.item { display: flex; gap: 12px; align-items: center; padding: 10px 14px; }
+.item input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--forest); }
+.text { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.done .text { text-decoration: line-through; color: var(--mute); }
+.by { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mute); font-weight: 700; }
+.claim { min-height: 36px; padding: 0 14px; font-size: 14px; }

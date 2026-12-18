@@ -1,0 +1,4 @@
+.banner { margin-top: 16px; background: var(--moss); color: var(--forest-ink); border-radius: 14px; padding: 12px 16px; font-weight: 600; font-size: 15px; }
+.main { padding-top: 24px; padding-bottom: 40px; }
+.view { animation: fade 0.2s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } }

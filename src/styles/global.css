@@ -1,0 +1,69 @@
+/* Cabin trip — cozy Scandinavian theme: shared tokens and base elements.
+   Component styles live next to each component in *.module.css files. */
+:root {
+  color-scheme: light dark;
+  --bg: #f4efe7;
+  --paper: #fffdf9;
+  --ink: #2b2723;
+  --mute: #776d63;
+  --line: #e6ddd0;
+  --forest: #2e4a3d;
+  --forest-ink: #2e4a3d;
+  --moss: #dfe8dc;
+  --wood: #a9714b;
+  --berry: #c4453b;
+  --berry-soft: #f8e3df;
+  --sun: #ffcf73;
+  --r: 18px;
+  --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.06);
+  --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30' viewBox='0 0 40 30'%3E%3Cg fill='%23f4efe7'%3E%3Cpath d='M20 5l4 5-4 5-4-5z'/%3E%3Cpath d='M20 15l4 5-4 5-4-5z' opacity='.55'/%3E%3Crect x='6' y='13' width='4' height='4'/%3E%3Crect x='30' y='13' width='4' height='4'/%3E%3Crect x='0' y='0' width='40' height='2'/%3E%3Crect x='0' y='28' width='40' height='2'/%3E%3C/g%3E%3Cg fill='%23c4453b'%3E%3Crect x='18' y='13' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171a17;
+    --paper: #212620;
+    --ink: #efe8dd;
+    --mute: #a9a093;
+    --line: #333a32;
+    --forest-ink: #a8c9b2;
+    --moss: #2a3529;
+    --berry: #e0685d;
+    --berry-soft: #3b2522;
+    --shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Nunito Sans", system-ui, sans-serif;
+  overflow-x: clip;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+@media (min-width: 721px) { body { padding-bottom: 0; } }
+h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; font-weight: 900; line-height: 1.1; margin: 0; color: var(--forest-ink); }
+h2 { font-size: clamp(26px, 4vw, 34px); }
+h3 { font-size: 15px; font-weight: 800; color: var(--mute); margin: 0 0 10px; }
+p { margin: 0; }
+a { color: var(--berry); font-weight: 700; }
+[hidden] { display: none !important; }
+
+button, input, textarea, select { font: inherit; font-size: 16px; color: inherit; }
+input, textarea, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { border-color: var(--forest-ink); outline: none; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--mute); }

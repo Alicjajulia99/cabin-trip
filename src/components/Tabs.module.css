@@ -1,0 +1,24 @@
+/* Top bar on desktop, bottom bar on phones */
+.tabs { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+.inner { display: flex; gap: 6px; max-width: 1080px; margin: 0 auto; padding: 10px 16px; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  flex: none; display: flex; align-items: center; gap: 8px; position: relative;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  color: var(--mute); text-decoration: none; font-weight: 700;
+}
+.tab:hover { background: var(--moss); color: var(--ink); }
+.tab svg { width: 20px; height: 20px; }
+.on, .on:hover { background: var(--forest); color: #fff; }
+.badge { background: var(--berry); color: #fff; font-size: 12px; line-height: 18px; padding: 0 6px; border-radius: 999px; }
+
+@media (max-width: 720px) {
+  .tabs {
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0;
+    border-top: 1px solid var(--line); border-bottom: 0;
+    background: var(--paper); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .inner { justify-content: space-between; gap: 0; padding: 6px 4px; }
+  .tab { flex: 1; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11px; border-radius: 14px; }
+  .on, .on:hover { background: var(--moss); color: var(--forest-ink); }
+  .badge { position: absolute; top: 2px; left: calc(50% + 6px); }
+}
