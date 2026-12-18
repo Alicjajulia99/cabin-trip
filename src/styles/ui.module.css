@@ -27,6 +27,6 @@
 .formGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: end; margin-bottom: 24px; }
 .span { grid-column: 1 / -1; }
 
-.seg { display: flex; background: var(--bg); border-radius: 999px; padding: 3px; }
-.seg button { flex: 1; border: 0; background: none; border-radius: 999px; min-height: 38px; padding: 0 14px; font-weight: 700; color: var(--mute); cursor: pointer; }
+.seg { display: flex; flex-shrink: 0; background: var(--bg); border-radius: 999px; padding: 3px; }
+.seg button { flex: 1 0 auto; border: 0; background: none; border-radius: 999px; min-height: 38px; padding: 0 12px; white-space: nowrap; font-weight: 700; color: var(--mute); cursor: pointer; }
 .seg button.segOn { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }

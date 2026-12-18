@@ -1,6 +1,6 @@
 # Cabin trip 🏔️
 
-A small website for our cabin trip: a feed for updates, photos and questions, a group chat, a day-by-day plan, a list of who brings what, all the practical info, and RSVPs.
+A small website for our cabin trip: a feed for updates, photos, questions and polls (with a shopping list per option), a group chat, a day-by-day plan, a list of who brings what, all the practical info, and RSVPs.
 
 - **React + TypeScript**, built with **Vite**, styled with **CSS Modules**
 - Data, logins and photos live in **Supabase** (free plan)
@@ -76,7 +76,7 @@ src/
   lib/demoApi.ts        local sample data for demo mode
   lib/utils.ts, hooks.ts
   components/           Hero, Tabs, AuthModal, Avatar, Toast
-  views/                Feed, Chat, Plan, Bring, Info, Crew
+  views/                Feed (+ Poll), Chat, Plan, Bring, Info, Crew
   styles/global.css     colours + base styles (change the theme here)
   styles/ui.module.css  shared buttons, cards, forms
 supabase/schema.sql     database setup

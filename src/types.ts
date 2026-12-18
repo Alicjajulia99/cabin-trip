@@ -24,9 +24,39 @@ export interface Info {
 export interface Post {
   id: string;
   author: string;
-  kind: "update" | "question";
+  kind: "update" | "question" | "poll";
   body: string | null;
   image_path: string | null;
+  created_at: string;
+  /** Polls only: can people pick more than one option? */
+  multi?: boolean;
+  /** Polls only: closed by the person who made it */
+  closed?: boolean;
+  /** Polls only: the option that was picked */
+  winner?: string | null;
+}
+
+export interface PollOption {
+  id: string;
+  post_id: string;
+  label: string;
+  author: string;
+  created_at: string;
+}
+
+export interface PollVote {
+  option_id: string;
+  post_id: string;
+  author: string;
+}
+
+/** Something to buy for a poll option (e.g. tortillas for "Tacos"). */
+export interface OptionItem {
+  id: string;
+  option_id: string;
+  post_id: string;
+  item: string;
+  author: string;
   created_at: string;
 }
 
@@ -78,10 +108,13 @@ export interface Tables {
   messages: Message[];
   plan: PlanItem[];
   bring: BringItem[];
+  poll_options: PollOption[];
+  poll_votes: PollVote[];
+  option_items: OptionItem[];
 }
 
 export type TableName = keyof Tables;
-export const TABLES: TableName[] = ["members", "info", "posts", "comments", "likes", "messages", "plan", "bring"];
+export const TABLES: TableName[] = ["members", "info", "posts", "comments", "likes", "messages", "plan", "bring", "poll_options", "poll_votes", "option_items"];
 
 export type Row = Record<string, unknown>;
 

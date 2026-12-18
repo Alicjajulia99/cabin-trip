@@ -215,6 +215,106 @@ drop policy if exists "photos delete own" on storage.objects;
 create policy "photos delete own" on storage.objects for delete to authenticated using (bucket_id = 'photos' and owner_id = auth.uid()::text);
 
 -- ─────────────────────────────────────────────
+-- Polls (a post with kind = 'poll'), votes and a shopping list per option
+-- ─────────────────────────────────────────────
+alter table posts drop constraint if exists posts_kind_check;
+alter table posts add constraint posts_kind_check check (kind in ('update', 'question', 'poll'));
+alter table posts add column if not exists multi boolean not null default false;
+alter table posts add column if not exists closed boolean not null default false;
+alter table posts add column if not exists winner uuid;
+
+drop policy if exists "posts update own" on posts;
+create policy "posts update own" on posts for update to authenticated
+  using (author = auth.uid()) with check (author = auth.uid());
+
+create table if not exists poll_options (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references posts(id) on delete cascade,
+  label text not null check (char_length(label) between 1 and 120),
+  author uuid not null default auth.uid() references members(uid) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists poll_options_post on poll_options(post_id);
+
+create table if not exists poll_votes (
+  option_id uuid not null references poll_options(id) on delete cascade,
+  post_id uuid not null references posts(id) on delete cascade,
+  author uuid not null default auth.uid() references members(uid) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (option_id, author)
+);
+create index if not exists poll_votes_post on poll_votes(post_id);
+
+create table if not exists option_items (
+  id uuid primary key default gen_random_uuid(),
+  option_id uuid not null references poll_options(id) on delete cascade,
+  post_id uuid not null references posts(id) on delete cascade,
+  item text not null check (char_length(item) between 1 and 200),
+  author uuid not null default auth.uid() references members(uid) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists option_items_option on option_items(option_id);
+
+-- Single-choice polls: a new vote replaces your old one. Closed polls take no votes.
+create or replace function poll_vote_rules() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p posts;
+begin
+  select * into p from posts where id = new.post_id;
+  if p.id is null or p.kind <> 'poll' then raise exception 'Not a poll'; end if;
+  if p.closed then raise exception 'This poll is closed'; end if;
+  if not exists (select 1 from poll_options where id = new.option_id and post_id = new.post_id) then
+    raise exception 'Option does not belong to this poll';
+  end if;
+  if not p.multi then
+    delete from poll_votes where post_id = new.post_id and author = new.author and option_id <> new.option_id;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists poll_vote_rules on poll_votes;
+create trigger poll_vote_rules before insert on poll_votes for each row execute function poll_vote_rules();
+revoke execute on function poll_vote_rules() from anon, public, authenticated;
+
+alter table poll_options enable row level security;
+alter table poll_votes   enable row level security;
+alter table option_items enable row level security;
+
+drop policy if exists "poll_options read" on poll_options;
+create policy "poll_options read" on poll_options for select to authenticated using (is_member());
+drop policy if exists "poll_options insert" on poll_options;
+create policy "poll_options insert" on poll_options for insert to authenticated
+  with check (is_member() and author = auth.uid()
+              and exists (select 1 from posts p where p.id = post_id and p.kind = 'poll' and not p.closed));
+drop policy if exists "poll_options delete" on poll_options;
+create policy "poll_options delete" on poll_options for delete to authenticated
+  using (author = auth.uid() or exists (select 1 from posts p where p.id = post_id and p.author = auth.uid()));
+
+drop policy if exists "poll_votes read" on poll_votes;
+create policy "poll_votes read" on poll_votes for select to authenticated using (is_member());
+drop policy if exists "poll_votes insert" on poll_votes;
+create policy "poll_votes insert" on poll_votes for insert to authenticated with check (is_member() and author = auth.uid());
+drop policy if exists "poll_votes delete" on poll_votes;
+create policy "poll_votes delete" on poll_votes for delete to authenticated using (author = auth.uid());
+
+drop policy if exists "option_items read" on option_items;
+create policy "option_items read" on option_items for select to authenticated using (is_member());
+drop policy if exists "option_items insert" on option_items;
+create policy "option_items insert" on option_items for insert to authenticated with check (is_member() and author = auth.uid());
+drop policy if exists "option_items delete" on option_items;
+create policy "option_items delete" on option_items for delete to authenticated using (is_member());
+
+do $$
+declare t text;
+begin
+  foreach t in array array['poll_options','poll_votes','option_items'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = t) then
+      execute format('alter publication supabase_realtime add table %I', t);
+    end if;
+  end loop;
+end $$;
+
+-- ─────────────────────────────────────────────
 -- YOUR SECRET WORD: change 'change-me' to something only your friends get.
 -- Never commit your real word to GitHub. Set it here in Supabase only.
 -- Run this line again any time to change it (people who already joined stay in).

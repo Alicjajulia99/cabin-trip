@@ -26,7 +26,10 @@ interface TripState {
   toastMessage: string | null;
 }
 
-const EMPTY: Tables = { members: [], info: {}, posts: [], comments: [], likes: [], messages: [], plan: [], bring: [] };
+const EMPTY: Tables = {
+  members: [], info: {}, posts: [], comments: [], likes: [], messages: [], plan: [], bring: [],
+  poll_options: [], poll_votes: [], option_items: [],
+};
 const Ctx = createContext<TripState | null>(null);
 
 export function useTrip() {

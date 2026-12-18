@@ -1,0 +1,41 @@
+.poll { display: grid; gap: 10px; margin: 6px 0 4px; }
+.how { font-size: 14px; font-weight: 700; color: var(--mute); }
+.options { display: grid; gap: 10px; }
+.option { display: grid; gap: 4px; }
+
+.voteRow {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 50px; padding: 0 14px; text-align: left;
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px;
+  font-weight: 700; cursor: pointer; color: var(--ink);
+}
+.voteRow:disabled { cursor: default; }
+.voteRow:not(:disabled):hover { border-color: var(--forest-ink); }
+.bar { position: absolute; inset: 0 auto 0 0; background: var(--moss); transition: width 0.3s; z-index: 0; }
+.voteRow > :not(.bar) { position: relative; z-index: 1; }
+.check {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--line); display: grid; place-items: center;
+  font-size: 13px; background: var(--paper);
+}
+.mine { border-color: var(--forest); }
+.mine .check { background: var(--forest); border-color: var(--forest); color: #fff; }
+.label { flex: 1; overflow-wrap: anywhere; }
+.count { font: 900 17px Nunito, sans-serif; color: var(--forest-ink); }
+.badge { font-size: 12px; font-weight: 800; background: var(--berry); color: #fff; border-radius: 999px; padding: 2px 9px; }
+.won .voteRow { border-color: var(--berry); }
+.lost .voteRow { opacity: 0.6; }
+
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding-left: 4px; }
+.voters { display: flex; margin-right: 6px; }
+.voters > * { margin-right: -6px; }
+.pick { color: var(--berry); }
+
+.shopping { background: var(--bg); border-radius: 14px; padding: 10px 14px; display: grid; gap: 8px; }
+.shopping ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.shopping li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+.shopping li::before { content: "○"; color: var(--wood); margin-right: -2px; }
+.shopping li span { flex: 1; }
+
+.suggest { display: flex; gap: 8px; }
+.suggest input { min-height: 42px; border-radius: 999px; background: var(--paper); }

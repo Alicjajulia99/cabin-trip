@@ -1,19 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { useTrip } from "../state/TripContext";
 import { Avatar } from "../components/Avatar";
-import { ago, cx, fmtLong, isoDay, parseDay, shrinkImage, today, ts } from "../lib/utils";
+import { ago, cx, fmtLong, isoDay, newId, parseDay, shrinkImage, today, ts } from "../lib/utils";
+import { Poll } from "./Poll";
 import type { Post } from "../types";
 import ui from "../styles/ui.module.css";
 import s from "./Feed.module.css";
 
 function Composer() {
-  const { api, me, act } = useTrip();
+  const { api, me, act, toast } = useTrip();
   const [kind, setKind] = useState<Post["kind"]>("update");
   const [body, setBody] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fileKey, setFileKey] = useState(0);
+  const [options, setOptions] = useState(["", ""]);
+  const [multi, setMulti] = useState(false);
+  const isPoll = kind === "poll";
 
   function pick(file: File | null) {
     setPhoto(file);
@@ -23,16 +27,28 @@ function Composer() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     const text = body.trim();
-    if (!text && !photo) return;
+    const choices = options.map((o) => o.trim()).filter(Boolean);
+    if (isPoll) {
+      if (!text) return toast("Write the poll question first");
+      if (choices.length < 2) return toast("Add at least two options");
+    } else if (!text && !photo) return;
     setBusy(true);
     const ok = await act(async () => {
+      if (isPoll) {
+        const id = newId();
+        await api.insert("posts", { id, kind, body: text, image_path: null, multi });
+        for (const label of choices) await api.insert("poll_options", { post_id: id, label });
+        return;
+      }
       const image_path = photo ? await api.upload(await shrinkImage(photo)) : null;
       await api.insert("posts", { kind, body: text, image_path });
-    });
+    }, isPoll ? "Poll posted" : undefined);
     if (ok) {
       setBody("");
       pick(null);
       setFileKey((k) => k + 1);
+      setOptions(["", ""]);
+      setMulti(false);
     }
     setBusy(false);
   }
@@ -45,11 +61,42 @@ function Composer() {
           rows={2}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder={kind === "question" ? "What do you want to ask the group?" : "Share an update or a photo…"}
-          aria-label="Post text"
+          placeholder={
+            isPoll ? "Ask the group, e.g. What do we eat on Saturday?" : kind === "question" ? "What do you want to ask the group?" : "Share an update or a photo…"
+          }
+          aria-label={isPoll ? "Poll question" : "Post text"}
         />
       </div>
-      {preview && <img className={s.preview} src={preview} alt="Selected photo" />}
+      {isPoll && (
+        <div className={s.pollSetup}>
+          {options.map((o, i) => (
+            <div key={i} className={s.optionRow}>
+              <input
+                value={o}
+                onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
+                placeholder={`Option ${i + 1}`}
+                aria-label={`Option ${i + 1}`}
+                maxLength={120}
+              />
+              {options.length > 2 && (
+                <button type="button" className={ui.link} onClick={() => setOptions(options.filter((_, j) => j !== i))} aria-label={`Remove option ${i + 1}`}>
+                  ×
+                </button>
+              )}
+            </div>
+          ))}
+          <div className={ui.row}>
+            <button type="button" className={ui.link} onClick={() => setOptions([...options, ""])}>
+              + Add option
+            </button>
+            <label className={s.multi}>
+              <input type="checkbox" checked={multi} onChange={(e) => setMulti(e.target.checked)} />
+              People can pick more than one
+            </label>
+          </div>
+        </div>
+      )}
+      {preview && !isPoll && <img className={s.preview} src={preview} alt="Selected photo" />}
       <div className={s.bar}>
         <div className={ui.seg} role="group" aria-label="Post type">
           <button type="button" className={cx(kind === "update" && ui.segOn)} onClick={() => setKind("update")}>
@@ -58,11 +105,16 @@ function Composer() {
           <button type="button" className={cx(kind === "question" && ui.segOn)} onClick={() => setKind("question")}>
             Question
           </button>
+          <button type="button" className={cx(isPoll && ui.segOn)} onClick={() => setKind("poll")}>
+            Poll
+          </button>
         </div>
-        <label className={cx(ui.btn, ui.ghost, s.file)}>
-          Photo
-          <input key={fileKey} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-        </label>
+        {!isPoll && (
+          <label className={cx(ui.btn, ui.ghost, s.file)}>
+            Photo
+            <input key={fileKey} type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+          </label>
+        )}
         <button type="submit" className={cx(ui.btn, s.post)} disabled={busy}>
           {busy ? "Posting…" : "Post"}
         </button>
@@ -79,6 +131,7 @@ function PostCard({ post }: { post: Post }) {
   const liked = likes.some((l) => l.author === me);
   const comments = data.comments.filter((c) => c.post_id === post.id).sort((a, b) => ts(a.created_at) - ts(b.created_at));
   const question = post.kind === "question";
+  const poll = post.kind === "poll";
   const img = post.image_path ? photoUrls[post.image_path] : null;
 
   const toggleLike = () =>
@@ -93,18 +146,20 @@ function PostCard({ post }: { post: Post }) {
   }
 
   return (
-    <article className={cx(ui.card, question && s.q)}>
+    <article className={cx(ui.card, question && s.q, poll && s.pollCard)}>
       <div className={s.head}>
         <Avatar uid={post.author} />
         <div>
           <div className={s.who}>
             {nameOf(post.author)}
             {question && <span className={s.tag}>Question</span>}
+            {poll && <span className={cx(s.tag, s.pollTag)}>Poll</span>}
           </div>
           <div className={ui.muted}>{ago(ts(post.created_at))}</div>
         </div>
       </div>
-      {post.body && <div className={s.body}>{post.body}</div>}
+      {post.body && <div className={cx(s.body, poll && s.pollQ)}>{post.body}</div>}
+      {poll && <Poll post={post} />}
       {img && <img className={s.photo} src={img} alt={`Photo from ${nameOf(post.author)}`} loading="lazy" />}
       <div className={s.acts}>
         <button className={cx(ui.link, liked && s.liked)} onClick={toggleLike} aria-pressed={liked}>

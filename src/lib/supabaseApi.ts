@@ -9,6 +9,8 @@ const ORDER: Partial<Record<TableName, [column: string, ascending: boolean, limi
   messages: ["created_at", false, 400],
   plan: ["day", true, 500],
   bring: ["created_at", true, 500],
+  poll_options: ["created_at", true, 2000],
+  option_items: ["created_at", true, 2000],
 };
 
 export function supabaseApi(url: string, key: string): Api {

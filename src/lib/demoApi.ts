@@ -1,7 +1,7 @@
 import type { Api, Row, TableName, Tables } from "../types";
 import { addDays, isoDay, newId, today } from "./utils";
 
-const KEY = "cabin-trip-demo-v2";
+const KEY = "cabin-trip-demo-v3";
 type DemoData = Omit<Tables, "info"> & { info: Tables["info"] | null };
 
 /** Local-only backend with sample data, used when no Supabase details are set. */
@@ -120,6 +120,28 @@ function seed(): DemoData {
       { id: "a1", author: "p0", kind: "update", body: "Cabin is booked! 🎉 Four nights in Hemsedal. Pay your share by the end of the month and put your name next to something on the Bring list.", image_path: null, created_at: ago(30) },
       { id: "a2", author: "p3", kind: "question", body: "Who's driving from Oslo on Friday? I have room for 3 + skis.", image_path: null, created_at: ago(9) },
       { id: "a3", author: "p4", kind: "update", body: "Made a playlist for the drive up. Add your songs, no ABBA vetoes allowed.", image_path: null, created_at: ago(2) },
+      { id: "a4", author: "p2", kind: "poll", body: "What do we eat on Saturday night?", image_path: null, created_at: ago(1), multi: false, closed: false, winner: null },
+    ],
+    poll_options: [
+      { id: "o1", post_id: "a4", label: "Tacos", author: "p2", created_at: ago(1) },
+      { id: "o2", post_id: "a4", label: "Homemade pizza", author: "p2", created_at: ago(1) },
+      { id: "o3", post_id: "a4", label: "Reindeer stew", author: "p5", created_at: ago(0.8) },
+    ],
+    poll_votes: [
+      { option_id: "o1", post_id: "a4", author: "p0" },
+      { option_id: "o1", post_id: "a4", author: "p1" },
+      { option_id: "o1", post_id: "a4", author: "p6" },
+      { option_id: "o2", post_id: "a4", author: "p3" },
+      { option_id: "o2", post_id: "a4", author: "p4" },
+      { option_id: "o3", post_id: "a4", author: "p5" },
+    ],
+    option_items: [
+      { id: "i1", option_id: "o1", post_id: "a4", item: "Tortillas (3 packs)", author: "p2", created_at: ago(1) },
+      { id: "i2", option_id: "o1", post_id: "a4", item: "Minced meat 2 kg", author: "p2", created_at: ago(1) },
+      { id: "i3", option_id: "o1", post_id: "a4", item: "Salsa, cheese, sour cream", author: "p6", created_at: ago(0.9) },
+      { id: "i4", option_id: "o2", post_id: "a4", item: "Pizza flour + yeast", author: "p4", created_at: ago(0.9) },
+      { id: "i5", option_id: "o3", post_id: "a4", item: "Finnbiff 2 kg", author: "p5", created_at: ago(0.8) },
+      { id: "i6", option_id: "o3", post_id: "a4", item: "Lingonberry jam", author: "p5", created_at: ago(0.8) },
     ],
     comments: [
       { id: "c1", post_id: "a2", author: "p6", body: "Me and Elias! Leaving around 15?", created_at: ago(8) },
