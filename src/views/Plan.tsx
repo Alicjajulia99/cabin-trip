@@ -7,8 +7,88 @@ import s from "./Plan.module.css";
 
 const byTime = (a: PlanItem, b: PlanItem) => (a.day + (a.time || "99")).localeCompare(b.day + (b.time || "99"));
 
+/** One plan item. Tap Edit to change day, time, title or details in place. */
+function PlanEvent({ item }: { item: PlanItem }) {
+  const { api, nameOf, act } = useTrip();
+  const [editing, setEditing] = useState(false);
+  const [day, setDay] = useState(item.day);
+  const [time, setTime] = useState(item.time || "");
+  const [title, setTitle] = useState(item.title);
+  const [note, setNote] = useState(item.note || "");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  function startEdit() {
+    setDay(item.day);
+    setTime(item.time || "");
+    setTitle(item.title);
+    setNote(item.note || "");
+    setEditing(true);
+  }
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!day || !title.trim()) return;
+    const ok = await act(
+      () => api.update("plan", { id: item.id }, { day, time: time || null, title: title.trim(), note: note.trim() || null }),
+      "Plan updated",
+    );
+    if (ok) setEditing(false);
+  }
+
+  if (editing)
+    return (
+      <form className={cx(ui.card, ui.formGrid, s.editForm)} onSubmit={save}>
+        <label>
+          Day
+          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} required />
+        </label>
+        <label>
+          Time
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </label>
+        <label className={ui.span}>
+          What's happening
+          <input value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus />
+        </label>
+        <label className={ui.span}>
+          Details
+          <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+        <div className={cx(ui.row, ui.span)}>
+          <button className={ui.btn} type="submit">
+            Save
+          </button>
+          <button className={cx(ui.btn, ui.ghost)} type="button" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          <button
+            className={cx(ui.link, s.delete)}
+            type="button"
+            onClick={() => (confirmDelete ? act(() => api.remove("plan", { id: item.id }), "Removed from the plan") : setConfirmDelete(true))}
+          >
+            {confirmDelete ? "Tap again to delete" : "Delete"}
+          </button>
+        </div>
+      </form>
+    );
+
+  return (
+    <div className={cx(ui.card, s.event)}>
+      <time>{item.time || "—"}</time>
+      <div className={s.grow}>
+        <div className={s.title}>{item.title}</div>
+        {item.note && <div className={s.note}>{item.note}</div>}
+        <div className={ui.muted}>Added by {nameOf(item.author)}</div>
+      </div>
+      <button className={ui.link} onClick={startEdit} aria-label={`Edit ${item.title}`}>
+        Edit
+      </button>
+    </div>
+  );
+}
+
 export function Plan() {
-  const { api, data, nameOf, act } = useTrip();
+  const { api, data, act } = useTrip();
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
   const [title, setTitle] = useState("");
@@ -73,17 +153,7 @@ export function Plan() {
             </div>
             <div className={s.timeline}>
               {items.map((p) => (
-                <div key={p.id} className={cx(ui.card, s.event)}>
-                  <time>{p.time || "—"}</time>
-                  <div className={s.grow}>
-                    <div className={s.title}>{p.title}</div>
-                    {p.note && <div className={s.note}>{p.note}</div>}
-                    <div className={ui.muted}>Added by {nameOf(p.author)}</div>
-                  </div>
-                  <button className={ui.link} onClick={() => act(() => api.remove("plan", { id: p.id }))} aria-label={`Remove ${p.title}`}>
-                    ×
-                  </button>
-                </div>
+                <PlanEvent key={p.id} item={p} />
               ))}
             </div>
           </div>

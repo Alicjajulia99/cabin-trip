@@ -9,3 +9,6 @@
 .grow { flex: 1; }
 .title { font-weight: 800; font-size: 17px; }
 .note { color: var(--mute); white-space: pre-wrap; }
+.editForm { position: relative; margin: 0; }
+.editForm::before { content: ""; position: absolute; left: -29px; top: 20px; width: 13px; height: 13px; border-radius: 50%; background: var(--berry); border: 3px solid var(--bg); }
+.delete { margin-left: auto; color: var(--berry); }
